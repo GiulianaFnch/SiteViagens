@@ -39,6 +39,10 @@ Lista do que ainda falta, por prioridade. Gerada a partir de uma revisão do có
 - [x] Removido o botão "serviço de localização" das configurações (não fazia nada no servidor).
 - [x] Redirecionamento para o login falhava em páginas que já tinham começado a escrever HTML — agora o header é enviado antes.
 - [x] Links quebrados no cabeçalho de `efetuar_reserva.php` e de ~25 outras páginas.
+- [x] "Ocorreu um erro inesperado" em várias páginas com bases de dados antigas (faltavam as migrações): agora são
+      aplicadas sozinhas (`config/migracoes.php`). A página de erro mostra um código que também fica no log.
+- [x] Adicionar aos favoritos dava sempre erro (`t_favoritos` sem chave primária, migração 015); adicionar/remover
+      confundia o passeio nº N com a hospedagem nº N.
 
 ## Funcionalidades em falta
 
@@ -71,6 +75,6 @@ Lista do que ainda falta, por prioridade. Gerada a partir de uma revisão do có
       administradores já não podem ser bloqueados; "aprovar vendedor" só afeta registos pendentes.
 - [x] Ficheiros com nomes "2" renomeados pelo que fazem (`backend/autenticar.php`, `backend/criar_conta.php`, `chat.php`,
       `vendedor/guardar_tour.php`, `vendedor/configuracoes.php`, `tours/pesquisa_tours.php`).
-- [x] Testes de fumo (`tests/smoke_test.sh`, 117 verificações) correm no CI com PHP 8.3 + MariaDB a cada push.
+- [x] Testes de fumo (`tests/smoke_test.sh`, 124 verificações) correm no CI com PHP 8.3 + MariaDB a cada push.
 - [ ] As páginas de passeios, hospedagens, voos e pacotes ainda montam o próprio `<head>`; poderiam usar
       `pagina_inicio.php`. Restam alguns `style="..."` em elementos soltos.

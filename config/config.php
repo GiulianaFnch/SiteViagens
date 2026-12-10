@@ -66,12 +66,15 @@ function url_absoluta($caminho)
 // e o visitante vê só uma mensagem genérica, sem SQL, nomes de tabelas ou caminhos de ficheiros.
 if (!APP_DEBUG) {
     set_exception_handler(function ($e) {
-        error_log('BestWay: ' . $e);
+        // O código aparece na página e no log, para encontrar a causa de um erro que alguém reporte
+        $codigo = strtoupper(bin2hex(random_bytes(3)));
+        error_log("BestWay: [erro $codigo] " . $e);
         if (!headers_sent()) {
             http_response_code(500);
         }
         echo '<p style="font-family: sans-serif; text-align: center; margin: 40px;">'
-            . 'Ocorreu um erro inesperado. Tente novamente mais tarde.</p>';
+            . 'Ocorreu um erro inesperado. Tente novamente mais tarde.<br>'
+            . '<small style="color: #777;">Código do erro: ' . $codigo . ' (os detalhes estão no log do servidor)</small></p>';
     });
 }
 

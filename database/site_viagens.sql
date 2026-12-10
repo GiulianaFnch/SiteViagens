@@ -205,13 +205,13 @@ CREATE TABLE `t_favoritos` (
 --
 
 INSERT INTO `t_favoritos` (`id`, `id_user`, `id_artigo`, `data_adicao`, `tipo_reserva`) VALUES
-(3, 9, 1, '2024-10-09 23:48:28', NULL),
-(0, 6, 21, '2024-10-10 22:45:33', 'atividade'),
-(0, 6, 3, '2024-10-10 22:46:07', 'hospedagem'),
-(0, 6, 4, '2024-10-10 23:01:31', 'hospedagem'),
-(0, 6, 1, '2024-10-10 23:01:44', 'atividade'),
-(0, 20, 34, '2024-10-11 17:34:08', 'atividade'),
-(0, 22, 36, '2024-10-16 15:14:52', 'atividade');
+(1, 9, 1, '2024-10-09 23:48:28', NULL),
+(2, 6, 21, '2024-10-10 22:45:33', 'atividade'),
+(3, 6, 3, '2024-10-10 22:46:07', 'hospedagem'),
+(4, 6, 4, '2024-10-10 23:01:31', 'hospedagem'),
+(5, 6, 1, '2024-10-10 23:01:44', 'atividade'),
+(6, 20, 34, '2024-10-11 17:34:08', 'atividade'),
+(7, 22, 36, '2024-10-16 15:14:52', 'atividade');
 
 -- --------------------------------------------------------
 
@@ -482,6 +482,12 @@ ALTER TABLE `t_categoria`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `t_favoritos`
+--
+ALTER TABLE `t_favoritos`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `t_hospedagem`
 --
 ALTER TABLE `t_hospedagem`
@@ -547,6 +553,12 @@ ALTER TABLE `t_carrinho`
 --
 ALTER TABLE `t_categoria`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `t_favoritos`
+--
+ALTER TABLE `t_favoritos`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `t_hospedagem`
@@ -700,6 +712,31 @@ INSERT INTO `t_pacotes` (`id`, `id_user`, `titulo`, `destino`, `descricao`, `inc
 (4, 9, 'Barcelona de Gaudí', 'Espanha', 'Três dias para conhecer a Sagrada Família, o Parque Güell, a Casa Batlló e os bairros do Gótico e do Born.', 'Hotel 3* (2 noites)\nEntradas sem fila na Sagrada Família e no Parque Güell\nPasseio a pé pelo Bairro Gótico', '16.jpg', 450.00, 3, '2025-01-01', '2027-12-31', 20),
 (5, 11, 'Dubai moderno', 'Emirados Árabes Unidos', 'Do topo do Burj Khalifa a um safari no deserto ao pôr do sol, seis dias entre arranha-céus, mercados e praias.', 'Voo de ida e volta\nHotel 5* (5 noites)\nEntrada no Burj Khalifa (piso 124)\nSafari no deserto com jantar', '18.jpg', 2150.00, 6, '2025-01-01', '2027-12-31', 8),
 (6, 12, 'Amesterdão e os canais', 'Países Baixos', 'Canais, museus e bicicletas: o Rijksmuseum, a casa de Anne Frank e um passeio de barco ao fim da tarde.', 'Hotel junto aos canais (3 noites)\nPasseio de barco pelos canais\nEntrada no Rijksmuseum', '20.jpg', 690.00, 4, '2025-01-01', '2027-12-31', NULL);
+
+--
+-- Migrações já incluídas neste ficheiro (config/migracoes.php aplica as que faltarem)
+--
+
+CREATE TABLE IF NOT EXISTS `t_migracoes` (
+  `nome` varchar(100) NOT NULL PRIMARY KEY,
+  `aplicada_em` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `t_migracoes` (`nome`) VALUES
+('001_correcoes_t_user.sql'),
+('002_reservas_datas_preco.sql'),
+('004_avaliacoes.sql'),
+('005_newsletter.sql'),
+('006_tipo_antes_bloqueio.sql'),
+('007_vagas_passeios.sql'),
+('008_resposta_avaliacoes.sql'),
+('009_confirmacao_email_tokens.sql'),
+('010_ofertas.sql'),
+('011_pacotes.sql'),
+('012_voos_datas.sql'),
+('013_avaliacoes_pacotes.sql'),
+('014_corrige_foto_marrakech.sql'),
+('015_favoritos_chave_primaria.sql');
 
 --
 -- Os utilizadores de exemplo já têm o e-mail confirmado

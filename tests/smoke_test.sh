@@ -46,6 +46,14 @@ for u in jujuba Karol vendedor admin; do
     verifica "login de $u" '[[ "$(login '"$u"')" == *"Bem vindo"* ]]'
 done
 
+echo "== Base de dados"
+FALTAM=$(comm -23 <(ls database/migrations/*.sql | xargs -n1 basename | sort) <(q "SELECT nome FROM t_migracoes" | sort))
+verifica "o dump regista todas as migrações"        '[ -z "$FALTAM" ] || { echo "       faltam: $FALTAM"; false; }'
+q "DELETE FROM t_migracoes WHERE nome='015_favoritos_chave_primaria.sql'"
+curl -s -o /dev/null "$B/public/pacotes/pacotes.php"
+verifica "migração em falta aplicada sozinha"       '[ "$(q "SELECT COUNT(*) FROM t_migracoes WHERE nome='"'015_favoritos_chave_primaria.sql'"'")" = 1 ]'
+verifica "favoritos com chave automática"           '[ "$(q "SELECT EXTRA FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='"'t_favoritos'"' AND COLUMN_NAME='"'id'"'")" = auto_increment ]'
+
 echo "== Páginas abrem para cada tipo de utilizador"
 PAGINAS="index.php public/contatos/contatos.php public/contatos/termos.php public/contatos/privacidade.php public/login.php public/registro.php public/hotels/hotels.php public/hotels/listar_hospedagem.php
 public/hotels/detalhes_hospedagem.php?id=2 public/tours/tours.php public/tours/listar_tours.php public/tours/detalhes_tours.php?id=1
@@ -255,6 +263,15 @@ verifica "confirmar cancela a subscrição"           '[[ "$(curl -s -b $T/anon 
 grep -l "$ASSUNTO" "$EMAILS"/*.html 2>/dev/null | xargs -r rm -f
 q "DELETE FROM t_ofertas WHERE assunto='$ASSUNTO'"
 
+echo "== Favoritos"
+JID=$(q "SELECT id FROM t_user WHERE nick='jujuba'")
+verifica "adicionar um passeio aos favoritos"       '[[ "$(post jujuba public/backend/adicionar_favoritos.php -d id_artigo=2 -d tipo_reserva=atividade)" == *"adicionado aos favoritos"* ]]'
+verifica "a hospedagem com o mesmo número também"   '[[ "$(post jujuba public/backend/adicionar_favoritos.php -d id_artigo=2 -d tipo_reserva=hospedagem)" == *"adicionado aos favoritos"* ]]'
+verifica "repetido não é adicionado outra vez"      '[[ "$(post jujuba public/backend/adicionar_favoritos.php -d id_artigo=2 -d tipo_reserva=atividade)" == *"já está nos seus favoritos"* ]]'
+post jujuba public/backend/remover_favorito.php -d id_artigo=2 -d tipo_reserva=atividade >/dev/null
+verifica "remover o passeio não remove a hospedagem" '[ "$(q "SELECT GROUP_CONCAT(tipo_reserva) FROM t_favoritos WHERE id_user=$JID AND id_artigo=2")" = hospedagem ]'
+q "DELETE FROM t_favoritos WHERE id_user=$JID AND id_artigo=2"
+
 echo "== Avaliações de pacotes"
 # Viagem já feita pela jujuba no pacote 1 (do vendedor), para poder avaliar
 q "INSERT INTO t_reservas (item_id, user_id, tipo_reserva, data_reserva, quantidade, data_inicio, data_fim, preco_unitario, preco_total)
@@ -301,7 +318,7 @@ verifica "logout com token termina a sessão"        '[ "$(status jujuba public/
 
 if [ -n "${PHP_LOG:-}" ] && [ -f "$PHP_LOG" ]; then
     echo "== Log do PHP"
-    erros=$(grep -aE "PHP (Fatal|Warning|Deprecated|Notice)|BestWay:" "$PHP_LOG" | sed 's/.*PHP //' | sort -u)
+    erros=$(grep -aE "PHP (Fatal|Warning|Deprecated|Notice)|BestWay:" "$PHP_LOG" | grep -v "migração aplicada" | sed 's/.*PHP //' | sort -u)
     verifica "sem erros nem avisos do PHP" '[ -z "$erros" ] || { echo "$erros" | head -20; false; }'
 fi
 

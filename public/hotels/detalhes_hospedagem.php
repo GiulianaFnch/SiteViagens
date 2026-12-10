@@ -123,7 +123,6 @@ $data_max = (string) $linha['data_fim'];
                 <form action="../backend/adicionar_favoritos.php" method="post">
                     <?= csrf_campo() ?>
                     <input type="hidden" name="id_artigo" value="<?php echo $linha['id']; ?>">
-                    <input type="hidden" name="id_user" value="<?php echo $_SESSION['id']; ?>">
                     <input type="hidden" name="tipo_reserva" value="hospedagem">
                     <input type="submit" class="buy-button" value="Adicionar aos Favoritos">
                 </form>

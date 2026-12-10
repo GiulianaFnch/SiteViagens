@@ -118,11 +118,20 @@ O site envia e-mails para confirmar o endereço no registo e para recuperar a pa
 
 ### Atualizar uma base de dados existente
 
-Se já tinha a base de dados importada antes, aplique os scripts de `database/migrations/` por ordem
-(no phpMyAdmin → separador SQL, ou `mysql site_viagens < database/migrations/001_correcoes_t_user.sql`).
+Não é preciso fazer nada: na primeira ligação à base de dados depois de atualizar o site, `config/migracoes.php`
+aplica por ordem os scripts de `database/migrations/` que ainda faltam e regista-os na tabela `t_migracoes`.
+Funciona com qualquer base de dados anterior, incluindo a do volume do Docker (que só importa o dump na
+primeira vez). Cada migração aplicada fica no log do servidor (`BestWay: migração aplicada: ...`).
 
-O `003_atualizar_datas_exemplo.sql` é opcional: prolonga a disponibilidade dos passeios e hospedagens
-**de exemplo** (que terminava em 2024/2025) para que possam ser reservados. Não o use com dados reais.
+Para criar uma migração nova, junte um ficheiro `database/migrations/NNN_descricao.sql` que possa correr mais de
+uma vez sem estragar nada (`ADD COLUMN IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`, ...), faça a mesma alteração no
+dump e acrescente o nome à tabela `t_migracoes` no fim do dump (os testes verificam isto).
+
+`database/exemplos/atualizar_datas_exemplo.sql` é opcional e nunca corre sozinho: prolonga a disponibilidade dos
+passeios e hospedagens **de exemplo** para que possam ser reservados. Não o use com dados reais.
+
+Se aparecer "Ocorreu um erro inesperado", a página mostra um código; procure-o no log do servidor (no XAMPP,
+`xampp/apache/logs/error.log`; no Docker, `docker compose logs web`) para ver a causa.
 
 ## Reservas
 
@@ -167,8 +176,7 @@ Regras em `config/pacotes.php` e, para a reserva, em `config/reservas.php`:
 - Preço = `preço por pessoa × pessoas`. A reserva guarda a partida e o último dia (partida + duração − 1) e só é aceite
   se houver vagas nessa partida.
 - Um pacote com reservas não pode ser apagado (as reservas ficariam sem nome): o vendedor desativa-o, e deixa de
-  aparecer e de poder ser reservado. Para bases de dados existentes, aplique `database/migrations/011_pacotes.sql`
-  (traz também 6 pacotes de exemplo no dump).
+  aparecer e de poder ser reservado. Os 6 pacotes de exemplo vêm no dump.
 
 ## Avaliações
 
